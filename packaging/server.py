@@ -12,6 +12,10 @@ from droidforge.web import WebServer
 
 
 def configure_host():
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8")
+
     # Keep host programs such as adb on their ordinary system library path.
     if getattr(sys, "frozen", False):
         if sys.platform == "win32":

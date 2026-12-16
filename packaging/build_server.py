@@ -1,10 +1,13 @@
 """Build and smoke-test a native portable archive from the public release wheel."""
 import argparse
+from ast import literal_eval
 from hashlib import sha256
 from importlib.metadata import distribution
 from pathlib import Path
 import platform
+import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -40,26 +43,84 @@ def fetch(url, limit):
     return payload
 
 
-def add_notices(bundle):
+def copy_notice(notices, name, url):
+    payload = fetch(url, 250_000)
+    if not payload.strip():
+        raise ValueError(f"No notice text for {name}")
+    (notices / f"{name}.txt").write_bytes(payload)
+
+
+def linux_notices(notices, inventory):
+    apt = shutil.which("dpkg-query")
+    pacman = shutil.which("pacman")
+    if not apt and not pacman:
+        raise ValueError("Use the Ubuntu release workflow to collect Linux library notices")
+    packages = set()
+    binaries, = literal_eval(inventory.read_text(encoding="utf-8"))
+    for name, source, kind in binaries:
+        if kind != "BINARY" or not name.startswith("lib") or name.startswith("libpython"):
+            continue
+        path = str(Path(source).resolve())
+        if apt:
+            paths = [source, path]
+            if path.startswith("/usr/lib/"):
+                paths.append(path.removeprefix("/usr"))
+            for candidate in dict.fromkeys(paths):
+                result = subprocess.run([apt, "-S", candidate], capture_output=True, text=True)
+                if result.returncode == 0:
+                    packages.add(result.stdout.splitlines()[0].split(": ", 1)[0].split(":", 1)[0])
+                    break
+            else:
+                raise ValueError(f"Unknown distribution package for {source}")
+        else:
+            packages.add(subprocess.check_output([pacman, "-Qoq", "--", path], text=True).strip())
+    for package in sorted(packages):
+        if apt:
+            notice = Path("/usr/share/doc") / package / "copyright"
+            shutil.copyfile(notice, notices / f"{package}.txt")
+            for name in set(re.findall(r"/usr/share/common-licenses/([A-Za-z0-9.+-]+)",
+                                       notice.read_text(encoding="utf-8", errors="replace"))):
+                common = Path("/usr/share/common-licenses") / name
+                if common.is_file():
+                    shutil.copyfile(common, notices / f"Debian-{name}.txt")
+        else:
+            shutil.copytree(Path("/usr/share/licenses") / package, notices / package)
+
+
+def add_notices(bundle, inventory):
+    from yaml._yaml import get_version_string
+
     notices = bundle / "licenses"
     notices.mkdir()
     prefix = Path(sys.base_prefix)
+    cpython = f"https://raw.githubusercontent.com/python/cpython/v{platform.python_version()}"
     local = next((path for path in (prefix / "LICENSE.txt", prefix / "LICENSE") if path.is_file()), None)
     if local is not None:
         shutil.copyfile(local, notices / "Python.txt")
     else:
-        python = platform.python_version()
-        payload = fetch(f"https://raw.githubusercontent.com/python/cpython/v{python}/LICENSE", 150_000)
-        if b"PYTHON SOFTWARE FOUNDATION LICENSE" not in payload:
-            raise ValueError("Python license download is incomplete")
-        (notices / "Python.txt").write_bytes(payload)
-    for name in ("PyYAML", "tzdata"):
+        copy_notice(notices, "Python", f"{cpython}/LICENSE")
+    copy_notice(notices, "Python-components", f"{cpython}/Doc/license.rst")
+    copy_notice(notices, "LibYAML", f"https://raw.githubusercontent.com/yaml/libyaml/{get_version_string()}/License")
+    for name in ("PyInstaller", "pyinstaller-hooks-contrib", "PyYAML", "tzdata"):
         package = distribution(name)
         licenses = [file for file in package.files or () if file.name.upper().startswith(("LICENSE", "COPYING"))]
         if not licenses:
             raise ValueError(f"No license was found for {name}")
         for index, file in enumerate(licenses, start=1):
             shutil.copyfile(file.locate(), notices / f"{name}-{index}.txt")
+    if sys.platform.startswith("linux"):
+        linux_notices(notices, inventory)
+    else:
+        openssl = ".".join(map(str, ssl.OPENSSL_VERSION_INFO[:3]))
+        copy_notice(notices, "OpenSSL", f"https://raw.githubusercontent.com/openssl/openssl/openssl-{openssl}/LICENSE.txt")
+        if sys.platform == "win32":
+            deps = "https://raw.githubusercontent.com/python/cpython-bin-deps"
+            copy_notice(notices, "libffi", f"{deps}/libffi-3.4.4/LICENSE")
+            copy_notice(notices, "Microsoft-CRT", f"{cpython}/PC/crtlicense.txt")
+            source_deps = "https://raw.githubusercontent.com/python/cpython-source-deps"
+            copy_notice(notices, "XZ", f"{source_deps}/xz-5.2.5/COPYING")
+        else:
+            copy_notice(notices, "XZ", "https://raw.githubusercontent.com/tukaani-project/xz/v5.2.3/COPYING")
 
 
 def build(target, output):
@@ -84,7 +145,7 @@ def build(target, output):
             str(HERE / "server.py"))
         bundle = work / "dist" / "DroidForge"
         shutil.copyfile(HERE / "START.md", bundle / "START.md")
-        add_notices(bundle)
+        add_notices(bundle, work / "build" / "DroidForge" / "COLLECT-00.toc")
         bundle = bundle.rename(work / name)
 
         archive = work / (name + (".zip" if windows else ".tar.gz"))

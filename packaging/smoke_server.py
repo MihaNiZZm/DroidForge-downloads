@@ -10,10 +10,12 @@ from urllib.request import ProxyHandler, build_opener
 
 
 def smoke(executable, version):
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env = dict(os.environ)
+    env.pop("PYTHONIOENCODING", None)
+    env.pop("PYTHONUTF8", None)
     output = subprocess.check_output([executable, "--version"], env=env, encoding="utf-8", timeout=30)
     assert output.strip() == f"DroidForge {version}", output
-    with TemporaryDirectory(prefix="droidforge-smoke-") as tmp:
+    with TemporaryDirectory(prefix="droidforge-проверка-") as tmp:
         root = Path(tmp)
         profile = root / "scan.json"
         profile.write_text(json.dumps(dict(source="usb", device="davinci", name="Mi 9T",
@@ -42,6 +44,11 @@ def smoke(executable, version):
                            samples=[dict(sample, elapsed_ms=0, uptime_ms=0, charge_uah=3200000, level_percent=80),
                                     dict(sample, elapsed_ms=3600000, uptime_ms=60000, charge_uah=3180000,
                                          level_percent=79)])), encoding="utf-8")
+        imported = subprocess.check_output(
+            [executable, "monitor", "import", session, "--directory", root / "monitor", "--format", "json"],
+            env=env, encoding="utf-8", timeout=30,
+        )
+        assert Path(json.loads(imported)["path"]).is_file(), imported
         subprocess.run([executable, "monitor", "analyze", session, "--html", output],
                        env=dict(env, PYTHONTZPATH=""), check=True, timeout=30)
         assert "Глубокий сон" in output.read_text(encoding="utf-8")
@@ -73,4 +80,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: saved project, YAML, Monitor time zones, local HTTP, HTML and CSS", flush=True)
+    print(f"Verified DroidForge {version}: saved project, YAML, Monitor import and analysis, local HTTP and UI", flush=True)
