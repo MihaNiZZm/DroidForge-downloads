@@ -6,7 +6,31 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
-from urllib.request import ProxyHandler, build_opener
+from urllib.parse import urlencode
+from urllib.request import ProxyHandler, Request, build_opener
+
+
+def smoke_monitor(local, url, session):
+    with local.open(url + "monitor", timeout=15) as page:
+        token = re.search(r'name="token" value="([^"]+)"', page.read().decode("utf-8"))[1]
+    original = session.read_bytes()
+    later = json.dumps(dict(json.loads(original), started_at_utc="2026-12-17T16:00:00Z")).encode("utf-8")
+    boundary = b"droidforge-packaging-test"
+    parts = [b'Content-Disposition: form-data; name="token"\r\n\r\n' + token.encode("ascii")]
+    for data in (original, later, original):
+        parts.append(b'Content-Disposition: form-data; name="file"; filename="night.json"\r\n'
+                     b"Content-Type: application/json\r\n\r\n" + data)
+    body = b"".join(b"--" + boundary + b"\r\n" + part + b"\r\n" for part in parts) + b"--" + boundary + b"--\r\n"
+    upload = Request(url + "monitor/import", body, {"Origin": url.rstrip("/"),
+                     "Content-Type": "multipart/form-data; boundary=" + boundary.decode("ascii")})
+    with local.open(upload, timeout=15) as page:
+        keys = sorted(re.findall(r'name="before" value="([^"]+)"', page.read().decode("utf-8")))
+        assert len(keys) == 2, keys
+    with local.open(url + "monitor/session?" + urlencode(dict(id=keys[0], timezone="UTC")), timeout=15) as page:
+        assert "Температура батареи" in page.read().decode("utf-8")
+    with local.open(url + "monitor/compare?" +
+                    urlencode(dict(before=keys[0], after=keys[1], timezone="UTC")), timeout=15) as page:
+        assert "Медианы по ночам" in page.read().decode("utf-8")
 
 
 def smoke(executable, version):
@@ -76,6 +100,7 @@ def smoke(executable, version):
             with local.open(url + "demo?timeout=60&animations=", timeout=15) as page:
                 html = page.read().decode("utf-8")
                 assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
+            smoke_monitor(local, url, session)
         finally:
             server.terminate()
             try:
@@ -84,4 +109,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: saved project, YAML, Monitor, local HTTP and demo preview", flush=True)
+    print(f"Verified DroidForge {version}: project, YAML, demo and web Monitor import, deduplication and comparison", flush=True)
