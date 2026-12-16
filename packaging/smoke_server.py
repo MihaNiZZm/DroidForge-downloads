@@ -69,9 +69,13 @@ def smoke(executable, version):
         try:
             assert ready.wait(30), "".join(lines)
             url = re.search(r"http://127\.0\.0\.1:[0-9]+/", "".join(lines))[0]
-            with build_opener(ProxyHandler({})).open(url, timeout=15) as page:
+            local = build_opener(ProxyHandler({}))
+            with local.open(url, timeout=15) as page:
                 html = page.read().decode("utf-8")
-                assert page.status == 200 and "Выбери телефон" in html and "<style>" in html
+                assert page.status == 200 and "Выбери телефон" in html and "Проверить подключение" in html
+            with local.open(url + "demo?timeout=60&animations=", timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
         finally:
             server.terminate()
             try:
@@ -80,4 +84,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: saved project, YAML, Monitor import and analysis, local HTTP and UI", flush=True)
+    print(f"Verified DroidForge {version}: saved project, YAML, Monitor, local HTTP and demo preview", flush=True)
