@@ -45,6 +45,16 @@ def smoke_experiment(local, url, project, baseline):
         assert "/experiment?project=" in page.geturl() and "замеров «До» 1" in html and "60 с" in html
 
 
+def smoke_history(local, url, before, after):
+    with local.open(url + "history?" + urlencode(dict(project=after)), timeout=15) as page:
+        html = page.read().decode("utf-8")
+        assert "Снимков в истории 2" in html and "TEST1" in html and "TEST2" in html
+    with local.open(url + "history/compare?" + urlencode(dict(before=before, after=after)), timeout=15) as page:
+        html = page.read().decode("utf-8")
+        assert "Снимки до и после" in html and "USB-идентификатор совпал" in html
+        assert "Android 16" in html and "Android 17" in html and "<td>600 с</td><td>60 с</td>" in html
+
+
 def smoke(executable, version):
     env = dict(os.environ)
     env.pop("PYTHONIOENCODING", None)
@@ -54,8 +64,9 @@ def smoke(executable, version):
     with TemporaryDirectory(prefix="droidforge-проверка-") as tmp:
         root = Path(tmp)
         profile = root / "scan.json"
-        profile.write_text(json.dumps(dict(source="usb", device="davinci", name="Mi 9T",
-                                           sdk=36, build="TEST1", rom="unknown")), encoding="utf-8")
+        scan = dict(source="usb", device="davinci", name="Mi 9T", sdk=36, build="TEST1",
+                    rom="unknown", platform=dict(android_release="16"))
+        profile.write_text(json.dumps(scan), encoding="utf-8")
         project = root / "project"
         subprocess.run([executable, "project", "init", project, "--hardware", profile],
                        env=env, check=True, timeout=30)
@@ -90,12 +101,19 @@ def smoke(executable, version):
         assert "Глубокий сон" in output.read_text(encoding="utf-8")
 
         workspace = root / "projects"
-        web_project = workspace / ("a" * 32)
-        subprocess.run([executable, "project", "init", web_project, "--hardware", profile],
-                       env=env, check=True, timeout=30)
-        project_id = json.loads((web_project / "project.json").read_text(encoding="utf-8"))["id"]
-        (web_project / "web.json").write_text(json.dumps(dict(project_id=project_id, usb_id="b" * 64,
-                             observed={}, scanned_at="2026-12-16T16:00:00+00:00")), encoding="utf-8")
+        before, after = "a" * 32, "b" * 32
+        for key, snapshot, day, timeout in (
+            (before, scan, 16, "600000"),
+            (after, dict(scan, sdk=37, build="TEST2", platform=dict(android_release="17")), 17, "60000"),
+        ):
+            profile.write_text(json.dumps(snapshot), encoding="utf-8")
+            web_project = workspace / key
+            subprocess.run([executable, "project", "init", web_project, "--hardware", profile],
+                           env=env, check=True, timeout=30)
+            project_id = json.loads((web_project / "project.json").read_text(encoding="utf-8"))["id"]
+            web = dict(project_id=project_id, usb_id="b" * 64, settings_user="0",
+                       observed={"screen_off_timeout": timeout}, scanned_at=f"2026-12-{day}T16:00:00+00:00")
+            (web_project / "web.json").write_text(json.dumps(web), encoding="utf-8")
         server = subprocess.Popen([executable, "web", "--workspace", root / "projects"],
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, encoding="utf-8")
         ready = Event()
@@ -120,7 +138,8 @@ def smoke(executable, version):
                 html = page.read().decode("utf-8")
                 assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
             nights = smoke_monitor(local, url, session)
-            smoke_experiment(local, url, web_project.name, nights[0])
+            smoke_experiment(local, url, before, nights[0])
+            smoke_history(local, url, before, after)
         finally:
             server.terminate()
             try:
@@ -129,4 +148,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: project, YAML, demo, Monitor comparison and experiment setup", flush=True)
+    print(f"Verified DroidForge {version}: projects, YAML, demo, Monitor, experiments and history", flush=True)
