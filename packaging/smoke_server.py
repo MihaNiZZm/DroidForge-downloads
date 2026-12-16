@@ -31,6 +31,18 @@ def smoke_monitor(local, url, session):
     with local.open(url + "monitor/compare?" +
                     urlencode(dict(before=keys[0], after=keys[1], timezone="UTC")), timeout=15) as page:
         assert "Медианы по ночам" in page.read().decode("utf-8")
+    return keys
+
+
+def smoke_experiment(local, url, project, baseline):
+    with local.open(url + "experiments?" + urlencode(dict(project=project)), timeout=15) as page:
+        token = re.search(r'name="token" value="([^"]+)"', page.read().decode("utf-8"))[1]
+    body = urlencode(dict(token=token, action="start", project=project, timeout="60",
+                          animations="", before=baseline)).encode("ascii")
+    request = Request(url + "experiment/action", body, {"Origin": url.rstrip("/")})
+    with local.open(request, timeout=15) as page:
+        html = page.read().decode("utf-8")
+        assert "/experiment?project=" in page.geturl() and "замеров «До» 1" in html and "60 с" in html
 
 
 def smoke(executable, version):
@@ -77,6 +89,13 @@ def smoke(executable, version):
                        env=dict(env, PYTHONTZPATH=""), check=True, timeout=30)
         assert "Глубокий сон" in output.read_text(encoding="utf-8")
 
+        workspace = root / "projects"
+        web_project = workspace / ("a" * 32)
+        subprocess.run([executable, "project", "init", web_project, "--hardware", profile],
+                       env=env, check=True, timeout=30)
+        project_id = json.loads((web_project / "project.json").read_text(encoding="utf-8"))["id"]
+        (web_project / "web.json").write_text(json.dumps(dict(project_id=project_id, usb_id="b" * 64,
+                             observed={}, scanned_at="2026-12-16T16:00:00+00:00")), encoding="utf-8")
         server = subprocess.Popen([executable, "web", "--workspace", root / "projects"],
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, encoding="utf-8")
         ready = Event()
@@ -100,7 +119,8 @@ def smoke(executable, version):
             with local.open(url + "demo?timeout=60&animations=", timeout=15) as page:
                 html = page.read().decode("utf-8")
                 assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
-            smoke_monitor(local, url, session)
+            nights = smoke_monitor(local, url, session)
+            smoke_experiment(local, url, web_project.name, nights[0])
         finally:
             server.terminate()
             try:
@@ -109,4 +129,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: project, YAML, demo and web Monitor import, deduplication and comparison", flush=True)
+    print(f"Verified DroidForge {version}: project, YAML, demo, Monitor comparison and experiment setup", flush=True)
