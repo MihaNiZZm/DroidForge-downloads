@@ -2,17 +2,26 @@
 
 DroidForge открывает панель в браузере на твоём компьютере. Подключи Android-телефон по USB, чтобы посмотреть его характеристики, проверить доступные настройки и узнать, какие прошивки есть для его модели.
 
-**[Скачать DroidForge 1.7.0 (.whl)](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/droidforge-1.7.0-py3-none-any.whl)** · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/SHA256SUMS)
-
 **[Скачать Monitor для Android (.apk)](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0)**
 
-[Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Работа в панели](#работа-в-панели) · [Помощь с подключением](#помощь-с-подключением)
+[Сервер](#скачать-сервер) · [Подключить телефон](#подключи-телефон) · [Работа в панели](#работа-в-панели) · [Помощь с подключением](#помощь-с-подключением)
 
-## Что скачать
+## Скачать сервер
 
-1. Создай папку `DroidForge` в своей домашней папке на компьютере.
-2. Скачай в неё [пакет DroidForge 1.7.0 для Python](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/droidforge-1.7.0-py3-none-any.whl). Это файл с расширением `.whl`. Оставь его как есть. [Релиз](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/v1.7.0) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/SHA256SUMS).
-3. Скачай **Android SDK Platform Tools** для своей системы и распакуй папку `platform-tools` рядом с файлом `.whl`. Внутри должен быть файл `adb.exe` на Windows или `adb` на macOS и Linux. Это утилита, через которую DroidForge связывается с телефоном. Для установки DroidForge нужен Python **3.11 или новее**. [Скачать Platform Tools у Google](https://developer.android.com/tools/releases/platform-tools/#downloads).
+| Компьютер | Архив |
+| --- | --- |
+| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.7.0/DroidForge-Server-1.7.0-windows-x64.zip) |
+| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.7.0/DroidForge-Server-1.7.0-macos-arm64.tar.gz) |
+| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.7.0/DroidForge-Server-1.7.0-macos-x64.tar.gz) |
+| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.7.0/DroidForge-Server-1.7.0-linux-x64.tar.gz) |
+
+1. Распакуй весь архив. Python уже внутри.
+2. Скачай **Android SDK Platform Tools** для своей системы. Положи папку `platform-tools` рядом с файлом `DroidForge` или `DroidForge.exe`. Внутри должен быть `adb` или `adb.exe`. [Скачать Platform Tools у Google](https://developer.android.com/tools/releases/platform-tools/#downloads).
+3. На Windows открой `DroidForge.exe`. На macOS и Linux открой терминал в распакованной папке и выполни `./DroidForge`. Если панель сама не открылась, скопируй напечатанный адрес в браузер.
+
+Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.7.0).
+
+На Windows SmartScreen может предупредить о неизвестном издателе. Архивы macOS распространяются без нотариализации Apple. Если система блокирует запуск, воспользуйся установкой через Python. [Справка Apple](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
 
 ## Подключи телефон
 
@@ -20,7 +29,11 @@ DroidForge открывает панель в браузере на твоём �
 2. В открывшемся меню **Для разработчиков** включи **Отладку по USB**. Сканирование и штатные настройки доступны даже с закрытым загрузчиком.
 3. Подключи разблокированный телефон кабелем с передачей данных. На телефоне подтверди запрос **«Разрешить отладку по USB?»** для своего компьютера. [Описание запроса в справке Android](https://developer.android.com/studio/run/device#rsa).
 
-## Windows
+## Установка через Python
+
+Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/droidforge-1.7.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/SHA256SUMS).
+
+### Windows
 
 При необходимости установи [Python для Windows](https://www.python.org/downloads/windows/) и открой **PowerShell** из меню «Пуск». Выполни один раз:
 
@@ -44,11 +57,11 @@ adb devices -l
 
 Если список ADB пуст, проверь [драйвер своего производителя](https://developer.android.com/studio/run/oem-usb). Если ADB пишет `device`, а в панели список пуст, см. [запасной способ](#телефон-виден-в-adb-а-в-панели-его-нет).
 
-## macOS
+### macOS
 
 При необходимости установи [Python для macOS](https://www.python.org/downloads/macos/) и открой приложение **Терминал**. Перейди к [командам для macOS и Linux](#команды-для-macos-и-linux).
 
-## Linux
+### Linux
 
 Установи Python 3.11 или новее с модулем `venv` из пакетов своего дистрибутива. В Debian или Ubuntu, где `python3` уже нужной версии, для установки модуля можно выполнить:
 
@@ -58,7 +71,7 @@ sudo apt install python3-venv
 
 Открой терминал и перейди к [командам для macOS и Linux](#команды-для-macos-и-linux). Если ADB сообщает об ошибке доступа к USB, проверь права пользователя и правила `udev`. В Ubuntu пакет правил называется `android-sdk-platform-tools-common`. Если ADB просит добавить тебя в группу `plugdev`, после добавления выйди из сеанса и войди снова. [Инструкция Android для Linux](https://developer.android.com/studio/run/device#setting-up).
 
-### Команды для macOS и Linux
+#### Команды для macOS и Linux
 
 Выполни один раз:
 
@@ -96,7 +109,7 @@ adb devices -l
 2. Нажми **Проверить на телефоне** и сравни столбцы **Сейчас** и **После**. Отметь подтверждение и нажми **Применить**.
 3. Чтобы отменить изменение, открой тот же сохранённый скан, подключи этот телефон и нажми **Восстановить** после подтверждения. Для следующей серии изменений создай новый скан.
 
-Также доступен масштаб анимаций. Для поддерживаемой сборки Mi 9T есть отдельный редактор `config.yaml` для патчей. Чтобы добавить поддержку YAML, в команде установки допиши `[yaml]` сразу после имени файла `.whl` и возьми путь целиком в кавычки.
+Также доступен масштаб анимаций. Для поддерживаемой сборки Mi 9T есть отдельный редактор `config.yaml` для патчей. Готовый сервер уже поддерживает YAML. При установке через Python допиши `[yaml]` сразу после имени файла `.whl` и возьми путь целиком в кавычки.
 
 ### Подготовить файлы прошивки
 
@@ -109,24 +122,27 @@ adb devices -l
 
 ### Получить отчёт по батарее
 
-Установи [DroidForge Monitor для Android 11 и новее](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0) и сними замер без кабеля и зарядного устройства. Останови его перед подключением питания, нажми **Экспортировать JSON** и скопируй файл на компьютер. Для примеров ниже положи его в папку `DroidForge` под именем `night.json`.
+Установи DroidForge Monitor на Android 11 или новее и сними замер без кабеля и зарядного устройства. Останови его перед подключением питания, нажми **Экспортировать JSON** и скопируй файл на компьютер. [Скачать APK](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0).
 
-Из папки `DroidForge` в Windows:
+Если скачал готовый сервер, положи JSON под именем `night.json` рядом с программой и выполни команду в терминале этой папки.
+
+Windows:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install tzdata
-.\.venv\Scripts\python.exe -m droidforge monitor analyze .\night.json --timezone UTC --html .\night.html
+.\DroidForge.exe monitor analyze .\night.json --timezone UTC --html .\night.html
 ```
 
-В Windows пакет `tzdata` добавляет базу часовых поясов для Python. [Документация Python о часовых поясах](https://docs.python.org/3/library/zoneinfo.html#data-sources).
-
-В macOS и Linux:
+macOS и Linux:
 
 ```bash
-.venv/bin/python -m droidforge monitor analyze ./night.json --timezone UTC --html ./night.html
+./DroidForge monitor analyze ./night.json --timezone UTC --html ./night.html
 ```
 
-Открой получившийся `night.html` в браузере. Команды выше анализируют весь сеанс, а время на графике указано в UTC. Чтобы посмотреть параметры отчёта, вызови `monitor analyze --help` вместо команды анализа. APK Monitor устанавливается отдельно.
+Открой получившийся `night.html` в браузере. Команда анализирует весь сеанс и показывает время в UTC. Дополнительные параметры доступны через `monitor analyze --help`.
+
+В Windows повторный импорт одного и того же JSON в архив Monitor может завершиться ошибкой в версии 1.7.0. Для отчёта достаточно передать исходный JSON команде `monitor analyze`.
+
+При установке через Python замени имя программы в команде на `.\.venv\Scripts\python.exe -m droidforge` в Windows или на `.venv/bin/python -m droidforge` в macOS и Linux. В Windows для базы часовых поясов добавь `.\.venv\Scripts\python.exe -m pip install tzdata`. [Документация Python о часовых поясах](https://docs.python.org/3/library/zoneinfo.html#data-sources).
 
 ## Помощь с подключением
 
@@ -134,7 +150,7 @@ adb devices -l
 
 | Что видно | Что сделать |
 | --- | --- |
-| `adb` не найден | Вернись в папку `DroidForge`, проверь, что внутри `platform-tools` есть `adb`, и повтори команду добавления в `PATH` из инструкции для своей ОС. |
+| `adb` не найден | Запусти его из папки `platform-tools` как `.\adb.exe devices -l` на Windows или `./adb devices -l` на macOS и Linux. |
 | Список пуст | Проверь кабель с передачей данных, попробуй другой USB-порт и разблокируй телефон. На Windows проверь драйвер, на Linux проверь правила `udev`. |
 | `unauthorized` | Разблокируй телефон и подтверди запрос отладки. Если его нет, переподключи кабель и проверь переключатель USB-отладки. |
 | `offline` | Разблокируй телефон, переподключи кабель и снова проверь список. |
@@ -155,12 +171,12 @@ adb start-server
 adb devices -l
 ```
 
-**Windows.** Если в строке телефона по-прежнему нет `usb:`, можно прочитать профиль через терминал. Оставь подключённым один Android-телефон и выполни:
+**Windows.** Если в строке телефона по-прежнему нет `usb:`, можно прочитать профиль через терминал. Оставь подключённым один Android-телефон и выполни команды из папки сервера.
 
 ```powershell
-adb -d get-state
-.\.venv\Scripts\python.exe -m droidforge detect --extended
-.\.venv\Scripts\python.exe -m droidforge capabilities
+.\platform-tools\adb.exe -d get-state
+.\DroidForge.exe detect --extended
+.\DroidForge.exe capabilities
 ```
 
-Команды дадут профиль и оценку возможностей по USB. То же можно сделать на macOS или Linux, заменив `.\.venv\Scripts\python.exe` на `.venv/bin/python`. Для сохранённого проекта в терминале можно посмотреть команды через `project --help`. Интерактивный каталог и мастер подготовки входят в основную веб-панель.
+Команды дадут профиль и оценку возможностей по USB. На macOS и Linux те же команды доступны через `./DroidForge`. При установке через Python используй `.\.venv\Scripts\python.exe -m droidforge` на Windows или `.venv/bin/python -m droidforge` на macOS и Linux.
