@@ -1,4 +1,4 @@
-# Как пользоваться DroidForge 1.8
+# Как пользоваться DroidForge 1.9
 
 DroidForge открывает панель в браузере на твоём компьютере. Подключи Android-телефон по USB, чтобы посмотреть его характеристики, проверить доступные настройки и узнать, какие прошивки есть для его модели.
 
@@ -10,16 +10,16 @@ DroidForge открывает панель в браузере на твоём �
 
 | Компьютер | Архив |
 | --- | --- |
-| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.8.0/DroidForge-Server-1.8.0-windows-x64.zip) |
-| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.8.0/DroidForge-Server-1.8.0-macos-arm64.tar.gz) |
-| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.8.0/DroidForge-Server-1.8.0-macos-x64.tar.gz) |
-| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.8.0/DroidForge-Server-1.8.0-linux-x64.tar.gz) |
+| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.9.0/DroidForge-Server-1.9.0-windows-x64.zip) |
+| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.9.0/DroidForge-Server-1.9.0-macos-arm64.tar.gz) |
+| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.9.0/DroidForge-Server-1.9.0-macos-x64.tar.gz) |
+| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.9.0/DroidForge-Server-1.9.0-linux-x64.tar.gz) |
 
 1. Распакуй весь архив. Python уже внутри.
 2. Скачай **Android SDK Platform Tools** для своей системы. Положи папку `platform-tools` рядом с файлом `DroidForge` или `DroidForge.exe`. Внутри должен быть `adb` или `adb.exe`. [Скачать Platform Tools у Google](https://developer.android.com/tools/releases/platform-tools/#downloads).
 3. На Windows открой `DroidForge.exe`. На macOS и Linux открой терминал в распакованной папке и выполни `./DroidForge`. Если панель сама не открылась, скопируй напечатанный адрес в браузер.
 
-Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.8.0).
+Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.9.0).
 
 На Windows SmartScreen может предупредить о неизвестном издателе. Архивы macOS распространяются без нотариализации Apple. Если система блокирует запуск, воспользуйся установкой через Python. [Справка Apple](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
 
@@ -31,7 +31,7 @@ DroidForge открывает панель в браузере на твоём �
 
 ## Установка через Python
 
-Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.8.0/droidforge-1.8.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.8.0/SHA256SUMS).
+Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.9.0/droidforge-1.9.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.9.0/SHA256SUMS).
 
 ### Windows
 
@@ -41,7 +41,7 @@ DroidForge открывает панель в браузере на твоём �
 cd "$HOME\DroidForge"
 py -3 --version
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\droidforge-1.8.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install .\droidforge-1.9.0-py3-none-any.whl
 ```
 
 Команда проверки должна показать Python 3.11 или новее. Если работает `python --version`, а команда `py` не находится, замени `py -3` на `python` в обоих местах. [Справка по запуску Python в Windows](https://docs.python.org/3/using/windows.html).
@@ -79,7 +79,7 @@ sudo apt install python3-venv
 cd "$HOME/DroidForge"
 python3 --version
 python3 -m venv .venv
-.venv/bin/python -m pip install ./droidforge-1.8.0-py3-none-any.whl
+.venv/bin/python -m pip install ./droidforge-1.9.0-py3-none-any.whl
 ```
 
 Для каждого запуска панели:
@@ -126,7 +126,9 @@ adb devices -l
 
 Установи DroidForge Monitor на Android 11 или новее и сними замер без кабеля и зарядного устройства. Останови его перед подключением питания, нажми **Экспортировать JSON** и скопируй файл на компьютер. [Скачать APK](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0).
 
-Если скачал готовый сервер, положи JSON под именем `night.json` рядом с программой и выполни команду в терминале этой папки.
+В веб-панели открой **Ночные замеры** и нажми **Импортировать** после выбора JSON. Нажми на дату записи, чтобы открыть графики заряда, расхода, температуры и глубокого сна. Для сравнения отметь записи одного телефона в столбцах **До** и **После**. Отчёт показывает медианы, разброс и объясняет исключения. Для итогового вывода нужно минимум три пригодные ночи в каждой группе.
+
+Для анализа через терминал положи JSON под именем `night.json` рядом с программой и выполни команду в этой папке.
 
 Windows:
 
@@ -141,8 +143,6 @@ macOS и Linux:
 ```
 
 Открой получившийся `night.html` в браузере. Команда анализирует весь сеанс и показывает время в UTC. Дополнительные параметры доступны через `monitor analyze --help`.
-
-В Windows повторный импорт одного и того же JSON в архив Monitor может завершиться ошибкой в версии 1.8.0. Для отчёта достаточно передать исходный JSON команде `monitor analyze`.
 
 При установке через Python замени имя программы в команде на `.\.venv\Scripts\python.exe -m droidforge` в Windows или на `.venv/bin/python -m droidforge` в macOS и Linux. В Windows для базы часовых поясов добавь `.\.venv\Scripts\python.exe -m pip install tzdata`. [Документация Python о часовых поясах](https://docs.python.org/3/library/zoneinfo.html#data-sources).
 
@@ -161,7 +161,7 @@ macOS и Linux:
 
 ### Телефон виден в ADB, а в панели его нет
 
-Для выбора телефона DroidForge 1.8 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
+Для выбора телефона DroidForge 1.9 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
 
 **macOS и Linux.** Попробуй перезапустить ADB в режиме совместимости с прежним способом USB-подключения. Сначала заверши активные операции с телефонами и останови панель. Затем в том же терминале выполни команды и запусти панель снова. [Параметр ADB_LIBUSB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md), [параметр ADB_USB_LEGACY](https://developer.android.com/tools/releases/platform-tools/#3703_november_2026).
 
