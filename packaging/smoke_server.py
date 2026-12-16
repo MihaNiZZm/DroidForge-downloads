@@ -1,0 +1,76 @@
+"""Exercise the unpacked executable without a connected Android device."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Event, Thread
+from urllib.request import ProxyHandler, build_opener
+
+
+def smoke(executable, version):
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    output = subprocess.check_output([executable, "--version"], env=env, encoding="utf-8", timeout=30)
+    assert output.strip() == f"DroidForge {version}", output
+    with TemporaryDirectory(prefix="droidforge-smoke-") as tmp:
+        root = Path(tmp)
+        profile = root / "scan.json"
+        profile.write_text(json.dumps(dict(source="usb", device="davinci", name="Mi 9T",
+                                           sdk=36, build="TEST1", rom="unknown")), encoding="utf-8")
+        project = root / "project"
+        subprocess.run([executable, "project", "init", project, "--hardware", profile],
+                       env=env, check=True, timeout=30)
+        config = root / "settings.yaml"
+        config.write_text("schema_version: 1\ndevice: davinci\nbuild: TEST1\nsettings:\n"
+                          "  screen_timeout_ms: 60000\n", encoding="utf-8")
+        subprocess.run([executable, "project", "configure", project, config], env=env, check=True, timeout=30)
+        status = subprocess.check_output([executable, "project", "status", project, "--format", "json"],
+                                         env=env, encoding="utf-8", timeout=30)
+        report = json.loads(status)
+        assert report["before"]["device"] == "davinci" and report["settings_state"] == "configured", report
+
+        output = root / "night.html"
+        session = root / "night.json"
+        sample = dict(interactive=False, external_power=False, discharging=True, battery_deci_c=250,
+                      voltage_mv=4110, current_ua=-30200, thermal_status=0)
+        session.write_text(json.dumps(dict(source="droidforge_monitor", schema_version=1, device="davinci",
+                           sdk=36, started_at_utc="2026-12-16T16:00:00Z", state="finished",
+                           summary=dict(duration_ms=3600000, interactive_ms=0, sleep_ms=3540000,
+                                        peak_battery_c=25, discharged_mah=20, average_ma=20,
+                                        unavailable_reason=None),
+                           samples=[dict(sample, elapsed_ms=0, uptime_ms=0, charge_uah=3200000, level_percent=80),
+                                    dict(sample, elapsed_ms=3600000, uptime_ms=60000, charge_uah=3180000,
+                                         level_percent=79)])), encoding="utf-8")
+        subprocess.run([executable, "monitor", "analyze", session, "--html", output],
+                       env=dict(env, PYTHONTZPATH=""), check=True, timeout=30)
+        assert "Глубокий сон" in output.read_text(encoding="utf-8")
+
+        server = subprocess.Popen([executable, "web", "--workspace", root / "projects"],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, encoding="utf-8")
+        ready = Event()
+        lines = []
+
+        def read_output():
+            for line in server.stdout:
+                lines.append(line)
+                if re.search(r"http://127\.0\.0\.1:[0-9]+/", line):
+                    ready.set()
+
+        reader = Thread(target=read_output, daemon=True)
+        reader.start()
+        try:
+            assert ready.wait(30), "".join(lines)
+            url = re.search(r"http://127\.0\.0\.1:[0-9]+/", "".join(lines))[0]
+            with build_opener(ProxyHandler({})).open(url, timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "Выбери телефон" in html and "<style>" in html
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+            reader.join(2)
+    print(f"Verified DroidForge {version}: saved project, YAML, Monitor time zones, local HTTP, HTML and CSS", flush=True)

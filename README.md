@@ -4,6 +4,8 @@ DroidForge открывает панель в браузере на твоём �
 
 **[Скачать DroidForge 1.7.0 (.whl)](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/droidforge-1.7.0-py3-none-any.whl)** · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.7.0/SHA256SUMS)
 
+**[Скачать Monitor для Android (.apk)](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0)**
+
 [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Работа в панели](#работа-в-панели) · [Помощь с подключением](#помощь-с-подключением)
 
 ## Что скачать
@@ -107,7 +109,7 @@ adb devices -l
 
 ### Получить отчёт по батарее
 
-Если на телефоне уже есть DroidForge Monitor, сними замер без кабеля и зарядного устройства. Останови его перед подключением питания, нажми **Экспортировать JSON** и скопируй файл на компьютер. Для примеров ниже положи его в папку `DroidForge` под именем `night.json`.
+Установи [DroidForge Monitor для Android 11 и новее](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0) и сними замер без кабеля и зарядного устройства. Останови его перед подключением питания, нажми **Экспортировать JSON** и скопируй файл на компьютер. Для примеров ниже положи его в папку `DroidForge` под именем `night.json`.
 
 Из папки `DroidForge` в Windows:
 
