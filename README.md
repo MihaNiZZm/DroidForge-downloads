@@ -1,37 +1,45 @@
-# Как пользоваться DroidForge 1.11
+# Как пользоваться DroidForge 1.12
 
 DroidForge открывает панель в браузере на твоём компьютере. Подключи Android-телефон по USB, чтобы посмотреть его характеристики, проверить доступные настройки и узнать, какие прошивки есть для его модели.
 
 **[Скачать Monitor для Android (.apk)](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/monitor-v0.13.0)**
 
-[Сервер](#скачать-сервер) · [Подключить телефон](#подключи-телефон) · [Работа в панели](#работа-в-панели) · [Помощь с подключением](#помощь-с-подключением)
+[Сервер](#скачать-сервер) · [Первый скан](#подключи-телефон) · [Работа в панели](#работа-в-панели) · [Помощь с подключением](#помощь-с-подключением)
 
 ## Скачать сервер
 
 | Компьютер | Архив |
 | --- | --- |
-| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.11.0/DroidForge-Server-1.11.0-windows-x64.zip) |
-| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.11.0/DroidForge-Server-1.11.0-macos-arm64.tar.gz) |
-| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.11.0/DroidForge-Server-1.11.0-macos-x64.tar.gz) |
-| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.11.0/DroidForge-Server-1.11.0-linux-x64.tar.gz) |
+| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.12.0/DroidForge-Server-1.12.0-windows-x64.zip) |
+| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.12.0/DroidForge-Server-1.12.0-macos-arm64.tar.gz) |
+| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.12.0/DroidForge-Server-1.12.0-macos-x64.tar.gz) |
+| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.12.0/DroidForge-Server-1.12.0-linux-x64.tar.gz) |
 
 1. Распакуй весь архив. Python уже внутри.
 2. Скачай **Android SDK Platform Tools** для своей системы. Положи папку `platform-tools` рядом с файлом `DroidForge` или `DroidForge.exe`. Внутри должен быть `adb` или `adb.exe`. [Скачать Platform Tools у Google](https://developer.android.com/tools/releases/platform-tools/#downloads).
 3. На Windows открой `DroidForge.exe`. На macOS и Linux открой терминал в распакованной папке и выполни `./DroidForge`. Если панель сама не открылась, скопируй напечатанный адрес в браузер.
 
-Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.11.0).
+Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.12.0).
 
 На Windows SmartScreen может предупредить о неизвестном издателе. Архивы macOS распространяются без нотариализации Apple. Если система блокирует запуск, воспользуйся установкой через Python. [Справка Apple](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
 
 ## Подключи телефон
 
-1. На Android открой **Настройки → О телефоне** и семь раз нажми **Номер сборки**. У Samsung этот пункт находится в **Сведения о ПО**, а у Xiaomi с MIUI или HyperOS нужно нажать **Версия MIUI** или **Версия ОС** соответственно. [Справка Android](https://developer.android.com/studio/debug/dev-options), [справка Xiaomi](https://www.mi.com/global/support/faq/details/KA-168765/).
-2. В открывшемся меню **Для разработчиков** включи **Отладку по USB**. Сканирование и штатные настройки доступны даже с закрытым загрузчиком.
-3. Подключи разблокированный телефон кабелем с передачей данных. На телефоне подтверди запрос **«Разрешить отладку по USB?»** для своего компьютера. [Описание запроса в справке Android](https://developer.android.com/studio/run/device#rsa).
+Сначала [скачай и запусти сервер](#скачать-сервер). Затем пройди пять шагов до первого скана.
+
+1. В браузере открой стартовый экран DroidForge и нажми **Подключить телефон**.
+2. На телефоне открой **Настройки → О телефоне** и семь раз нажми **Номер сборки**. У Samsung этот пункт находится в **Сведения о ПО**, а на Xiaomi обычно называется **Версия MIUI** или **Версия ОС**. [Справка Android](https://developer.android.com/studio/debug/dev-options) · [Справка Xiaomi](https://www.mi.com/global/support/faq/details/KA-168765/)
+3. Найди в настройках телефона **Для разработчиков** и включи **Отладку по USB**.
+4. Разблокируй телефон и подключи его кабелем с передачей данных. На телефоне подтверди **«Разрешить отладку по USB?»** для своего компьютера. [Описание запроса в справке Android](https://developer.android.com/studio/run/device#rsa)
+5. В браузере нажми **Проверить подключение**. Когда рядом с телефоном появится **Готов к сканированию**, нажми **Сканировать**. Если видишь несколько устройств, ориентируйся на название и USB-порт.
+
+Сообщение **Скан сохранён** означает, что первый скан готов. Откроется аппаратный профиль с характеристиками и раздел **Что попробовать** с рекомендациями. Вернуться к результату можно через **Сохранённые сканы** на главной. Сканирование работает и с закрытым загрузчиком.
+
+Если панель пишет **Ждёт разрешения на телефоне**, разблокируй экран, подтверди запрос и снова нажми **Проверить подключение**. Если запрос не появился, переподключи кабель. Для других сообщений см. [помощь с подключением](#помощь-с-подключением).
 
 ## Установка через Python
 
-Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.11.0/droidforge-1.11.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.11.0/SHA256SUMS).
+Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.12.0/droidforge-1.12.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.12.0/SHA256SUMS).
 
 ### Windows
 
@@ -41,7 +49,7 @@ DroidForge открывает панель в браузере на твоём �
 cd "$HOME\DroidForge"
 py -3 --version
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\droidforge-1.11.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install .\droidforge-1.12.0-py3-none-any.whl
 ```
 
 Команда проверки должна показать Python 3.11 или новее. Если работает `python --version`, а команда `py` не находится, замени `py -3` на `python` в обоих местах. [Справка по запуску Python в Windows](https://docs.python.org/3/using/windows.html).
@@ -79,7 +87,7 @@ sudo apt install python3-venv
 cd "$HOME/DroidForge"
 python3 --version
 python3 -m venv .venv
-.venv/bin/python -m pip install ./droidforge-1.11.0-py3-none-any.whl
+.venv/bin/python -m pip install ./droidforge-1.12.0-py3-none-any.whl
 ```
 
 Для каждого запуска панели:
@@ -95,13 +103,7 @@ adb devices -l
 
 После запуска терминал напечатает адрес вида `http://127.0.0.1:…/`. Открой **напечатанный адрес целиком** в браузере на этом компьютере. Терминал оставь открытым. Чтобы завершить работу панели, нажми **Ctrl+C** в терминале.
 
-На главной странице **Открыть демо** показывает пример скана без телефона. Можно проверить тайм-аут экрана и масштаб анимаций в таблице предпросмотра. Кнопка **Проверить подключение** обновляет подсказки для USB.
-
-### Просканировать телефон
-
-1. Выбери телефон в списке **Подключение по USB** и нажми **Сканировать**. Если видишь несколько устройств, ориентируйся на название и USB-порт.
-2. Открой **Профиль**, чтобы посмотреть характеристики и сборку Android. В разделе **Что попробовать** будут рекомендации на основе того, что показал скан.
-3. Чтобы вернуться к результату позже, открой **Сохранённые сканы**. После смены прошивки сделай свежий скан.
+На главной странице **Подключить телефон** запускает [мастер первого скана](#подключи-телефон). **Открыть демо** показывает пример скана и предпросмотр настроек без телефона. **Импортировать ночной замер** сразу открывает форму для файла из DroidForge Monitor.
 
 ### Изменить настройку и вернуть её обратно
 
@@ -163,7 +165,7 @@ macOS и Linux:
 
 ## Помощь с подключением
 
-Проверь строку своего телефона в выводе `adb devices -l`.
+В панели открой **Подключить телефон** и нажми **Проверить подключение**. Если подсказки не помогли, проверь строку своего телефона в выводе `adb devices -l`.
 
 | Что видно | Что сделать |
 | --- | --- |
@@ -176,7 +178,7 @@ macOS и Linux:
 
 ### Телефон виден в ADB, а в панели его нет
 
-Для выбора телефона DroidForge 1.11 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
+Для выбора телефона DroidForge 1.12 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
 
 **macOS и Linux.** Попробуй перезапустить ADB в режиме совместимости с прежним способом USB-подключения. Сначала заверши активные операции с телефонами и останови панель. Затем в том же терминале выполни команды и запусти панель снова. [Параметр ADB_LIBUSB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md), [параметр ADB_USB_LEGACY](https://developer.android.com/tools/releases/platform-tools/#3703_november_2026).
 
