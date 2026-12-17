@@ -12,7 +12,9 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 def smoke_monitor(local, url, session):
     with local.open(url + "monitor", timeout=15) as page:
-        token = re.search(r'name="token" value="([^"]+)"', page.read().decode("utf-8"))[1]
+        html = page.read().decode("utf-8")
+        assert 'id="monitor-import"' in html
+        token = re.search(r'name="token" value="([^"]+)"', html)[1]
     original = session.read_bytes()
     later = json.dumps(dict(json.loads(original), started_at_utc="2026-12-17T16:00:00Z")).encode("utf-8")
     boundary = b"droidforge-packaging-test"
@@ -133,7 +135,14 @@ def smoke(executable, version):
             local = build_opener(ProxyHandler({}))
             with local.open(url, timeout=15) as page:
                 html = page.read().decode("utf-8")
-                assert page.status == 200 and "Выбери телефон" in html and "Проверить подключение" in html
+                assert page.status == 200 and 'href="/connect">Подключить телефон</a>' in html
+                assert 'href="/demo">Открыть демо</a>' in html
+                assert 'href="/monitor#monitor-import">Импортировать ночной замер</a>' in html
+                assert "Сохранённые сканы" in html
+            with local.open(url + "connect", timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "Включи USB-отладку" in html and "Подключи и разреши доступ" in html
+                assert 'method="get" action="/connect"' in html and "Проверить подключение" in html
             with local.open(url + "demo?timeout=60&animations=", timeout=15) as page:
                 html = page.read().decode("utf-8")
                 assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
@@ -148,4 +157,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: projects, YAML, demo, Monitor, experiments and history", flush=True)
+    print(f"Verified DroidForge {version}: start screen, USB guide, YAML, demo, Monitor, experiments and history", flush=True)
