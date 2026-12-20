@@ -1,4 +1,4 @@
-# Как пользоваться DroidForge 1.13
+# Как пользоваться DroidForge 1.14
 
 DroidForge открывает панель в браузере на твоём компьютере. Подключи Android-телефон по USB, чтобы посмотреть его характеристики, проверить доступные настройки и узнать, какие прошивки есть для его модели.
 
@@ -10,16 +10,16 @@ DroidForge открывает панель в браузере на твоём �
 
 | Компьютер | Архив |
 | --- | --- |
-| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.13.0/DroidForge-Server-1.13.0-windows-x64.zip) |
-| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.13.0/DroidForge-Server-1.13.0-macos-arm64.tar.gz) |
-| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.13.0/DroidForge-Server-1.13.0-macos-x64.tar.gz) |
-| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.13.0/DroidForge-Server-1.13.0-linux-x64.tar.gz) |
+| Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.14.0/DroidForge-Server-1.14.0-windows-x64.zip) |
+| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.14.0/DroidForge-Server-1.14.0-macos-arm64.tar.gz) |
+| macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.14.0/DroidForge-Server-1.14.0-macos-x64.tar.gz) |
+| Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.14.0/DroidForge-Server-1.14.0-linux-x64.tar.gz) |
 
 1. Распакуй весь архив. Python уже внутри.
 2. Скачай **Android SDK Platform Tools** для своей системы. Положи папку `platform-tools` рядом с файлом `DroidForge` или `DroidForge.exe`. Внутри должен быть `adb` или `adb.exe`. [Скачать Platform Tools у Google](https://developer.android.com/tools/releases/platform-tools/#downloads).
 3. На Windows открой `DroidForge.exe`. На macOS и Linux открой терминал в распакованной папке и выполни `./DroidForge`. Если панель сама не открылась, скопируй напечатанный адрес в браузер.
 
-Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.13.0).
+Сканирования и настройки сохраняются в папке `DroidForge/projects` в домашнем каталоге. Вариант установки через Python описан [ниже](#установка-через-python). [Релиз сервера и контрольные суммы](https://github.com/MihaNiZZm/DroidForge-downloads/releases/tag/server-v1.14.0).
 
 На Windows SmartScreen может предупредить о неизвестном издателе. Архивы macOS распространяются без нотариализации Apple. Если система блокирует запуск, воспользуйся установкой через Python. [Справка Apple](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
 
@@ -39,7 +39,7 @@ DroidForge открывает панель в браузере на твоём �
 
 ## Установка через Python
 
-Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.13.0/droidforge-1.13.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.13.0/SHA256SUMS).
+Понадобится Python **3.11 или новее**. Создай папку `DroidForge` в домашнем каталоге и сохрани туда `.whl` и распакованную папку `platform-tools`. [Скачать wheel](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.14.0/droidforge-1.14.0-py3-none-any.whl) · [SHA-256](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v1.14.0/SHA256SUMS).
 
 ### Windows
 
@@ -49,7 +49,7 @@ DroidForge открывает панель в браузере на твоём �
 cd "$HOME\DroidForge"
 py -3 --version
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\droidforge-1.13.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install .\droidforge-1.14.0-py3-none-any.whl
 ```
 
 Команда проверки должна показать Python 3.11 или новее. Если работает `python --version`, а команда `py` не находится, замени `py -3` на `python` в обоих местах. [Справка по запуску Python в Windows](https://docs.python.org/3/using/windows.html).
@@ -87,7 +87,7 @@ sudo apt install python3-venv
 cd "$HOME/DroidForge"
 python3 --version
 python3 -m venv .venv
-.venv/bin/python -m pip install ./droidforge-1.13.0-py3-none-any.whl
+.venv/bin/python -m pip install ./droidforge-1.14.0-py3-none-any.whl
 ```
 
 Для каждого запуска панели:
@@ -116,7 +116,7 @@ adb devices -l
 
 ### Подготовить приложения и собственную прошивку
 
-В 1.13 доступны CLI App Presets и Firmware Builder. Из папки готового сервера выполни на macOS или Linux:
+В 1.14 доступны CLI App Presets и Firmware Builder. Из папки готового сервера выполни на macOS или Linux:
 
 ```bash
 ./DroidForge apps list
@@ -125,8 +125,20 @@ adb devices -l
 
 В Windows вместо `./DroidForge` используй `.\DroidForge.exe`. При установке через Python можно запускать команды с помощью `python -m droidforge` из своего виртуального окружения.
 
-- **App Presets** показывает источники и зависимости приложений, проверяет APK и позволяет собрать YouTube ReVanced на ПК. Для сборки нужны JDK, GnuPG, Android SDK build-tools и исходные артефакты. Существующую подпись при обновлении нужно сохранить. [Руководство App Presets](docs/app-presets.md)
+- **App Presets** показывает источники и зависимости приложений, проверяет APK и позволяет собрать YouTube ReVanced на ПК. Для сборки нужны JDK, GnuPG, Android SDK build-tools и исходные артефакты. Существующую подпись при обновлении нужно сохранить. В 1.14 добавлены CLI-команды для подготовки, установки, обновления и отката ReVanced с GmsCore и Happ на выбранном USB-телефоне. [Руководство App Presets](docs/app-presets.md)
 - **Firmware Builder** формирует план сборки LineageOS для Mi 9T и проверяет закреплённые исходники и локальные файлы прошивки. Для полной сборки, подписи и установки потребуется отдельный этап. [Руководство Firmware Builder](docs/firmware-builder.md)
+
+Для USB-операций App Presets нужны Linux или macOS, Android 10 или новее с одним Android-пользователем, ADB и отдельно установленные Android SDK build-tools. Команды доступны из готового сервера:
+
+```bash
+./DroidForge apps devices
+./DroidForge apps prepare --help
+./DroidForge apps apply --help
+./DroidForge apps rollback --help
+./DroidForge apps status --help
+```
+
+Сначала выбери телефон по USB-порту и transport ID с помощью `apps devices`, затем подготовь транзакцию конкретного пресета. Проверь план, разрешения приложения и хеш подтверждения перед применением. APK предыдущей версии сохраняются для отката. Данные и настройки приложений экспортируй отдельно. При понижении versionCode Android может отказать в восстановлении. USB-установка и откат проверены на ПК с имитацией операций ADB. Физические тесты ещё предстоят. Полный пример команд, требования к ключам и правила восстановления описаны в [руководстве App Presets](docs/app-presets.md#confirmed-usb-transactions-114).
 
 ### Изменить настройку и вернуть её обратно
 
@@ -201,7 +213,7 @@ macOS и Linux:
 
 ### Телефон виден в ADB, а в панели его нет
 
-Для выбора телефона DroidForge 1.13 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
+Для выбора телефона DroidForge 1.14 использует пометку `usb:` из ADB. Её наличие зависит от того, как ADB работает с USB. [Справочник ADB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md).
 
 **macOS и Linux.** Попробуй перезапустить ADB в режиме совместимости с прежним способом USB-подключения. Сначала заверши активные операции с телефонами и останови панель. Затем в том же терминале выполни команды и запусти панель снова. [Параметр ADB_LIBUSB](https://android.googlesource.com/platform/packages/modules/adb/+/HEAD/docs/user/adb.1.md), [параметр ADB_USB_LEGACY](https://developer.android.com/tools/releases/platform-tools/#3703_november_2026).
 
