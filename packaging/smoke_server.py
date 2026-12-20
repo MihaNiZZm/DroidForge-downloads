@@ -86,6 +86,11 @@ def smoke(executable, version):
         presets = json.loads(subprocess.check_output([executable, "apps", "list"],
                                                     env=env, encoding="utf-8", timeout=30))
         assert len(presets["presets"]) >= 6
+        app_help = subprocess.check_output([executable, "apps", "--help"], env=env, encoding="utf-8", timeout=30)
+        assert all(action in app_help for action in ("devices", "prepare", "apply", "rollback", "status"))
+        happ = json.loads(subprocess.check_output([executable, "apps", "plan", "happ"],
+                                                 env=env, encoding="utf-8", timeout=30))
+        assert happ["definition"]["package"] == "su.happ.proxyutility"
         reference = root / "firmware-reference.json"
         reference.write_text(subprocess.check_output([executable, "firmware-builder", "reference"],
                                                      env=env, encoding="utf-8", timeout=30), encoding="utf-8")
