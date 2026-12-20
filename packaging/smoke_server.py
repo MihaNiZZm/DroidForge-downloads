@@ -80,6 +80,18 @@ def smoke(executable, version):
                                          env=env, encoding="utf-8", timeout=30)
         report = json.loads(status)
         assert report["before"]["device"] == "davinci" and report["settings_state"] == "configured", report
+        catalog = json.loads(subprocess.check_output([executable, "catalog", "list", "davinci", "--format", "json"],
+                                                     env=env, encoding="utf-8", timeout=30))
+        assert catalog["total"] >= 600 and catalog["found"] == 3
+        presets = json.loads(subprocess.check_output([executable, "apps", "list"],
+                                                    env=env, encoding="utf-8", timeout=30))
+        assert len(presets["presets"]) >= 6
+        reference = root / "firmware-reference.json"
+        reference.write_text(subprocess.check_output([executable, "firmware-builder", "reference"],
+                                                     env=env, encoding="utf-8", timeout=30), encoding="utf-8")
+        planned = json.loads(subprocess.check_output([executable, "firmware-builder", "plan", reference],
+                                                     env=env, encoding="utf-8", timeout=30))
+        assert planned["input_checks"]["status"] == "not_checked" and planned["execution_authorized"] is False
 
         output = root / "night.html"
         session = root / "night.json"
@@ -146,6 +158,15 @@ def smoke(executable, version):
             with local.open(url + "demo?timeout=60&animations=", timeout=15) as page:
                 html = page.read().decode("utf-8")
                 assert page.status == 200 and "Демо-профиль" in html and "<td>600 с</td><td>60 с</td>" in html
+            with local.open(url + "catalog?q=davinci", timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "davinci_variant1" in html and "davinci_variant3" in html
+            with local.open(url + "catalog?id=davinci_variant1", timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "M1903F10G" in html and "Snapdragon 730" in html
+            with local.open(url + "catalog?project=" + before, timeout=15) as page:
+                html = page.read().decode("utf-8")
+                assert page.status == 200 and "Сопоставление с каталогом" in html and "Mi 9T" in html
             nights = smoke_monitor(local, url, session)
             smoke_experiment(local, url, before, nights[0])
             smoke_history(local, url, before, after)
@@ -157,4 +178,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: start screen, USB guide, YAML, demo, Monitor, experiments and history", flush=True)
+    print(f"Verified DroidForge {version}: start screen, catalog, app presets, firmware plan, Monitor, experiments and history", flush=True)

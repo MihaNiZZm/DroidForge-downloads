@@ -18,9 +18,9 @@ from zipfile import ZipFile
 from smoke_server import smoke
 
 
-VERSION = "1.12.0"
+VERSION = "1.13.0"
 WHEEL = f"droidforge-{VERSION}-py3-none-any.whl"
-WHEEL_SHA256 = "428748c12ad0aa4098181f084b217f1378e5d65d58a2c1e7fcdbb538522d6154"
+WHEEL_SHA256 = "62ca841841143e0370a285d0ef0e3383d9ddf31c5a0bd3e273430b78980f6f26"
 WHEEL_URL = f"https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v{VERSION}/{WHEEL}"
 HERE = Path(__file__).resolve().parent
 TARGETS = {
