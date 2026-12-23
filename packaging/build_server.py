@@ -18,9 +18,9 @@ from zipfile import ZipFile
 from smoke_server import smoke
 
 
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 WHEEL = f"droidforge-{VERSION}-py3-none-any.whl"
-WHEEL_SHA256 = "dca8a08b1a90c99419d1ad945f9dfed09fc36628afed5f635a7dde906bda5480"
+WHEEL_SHA256 = "3a04a93d31d59403147485fe4fcc74c3615a0bf3a1b48e68525916d4bcfb7a09"
 WHEEL_URL = f"https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/v{VERSION}/{WHEEL}"
 HERE = Path(__file__).resolve().parent
 TARGETS = {
@@ -127,6 +127,8 @@ def build(target, output):
     machine = platform.machine().lower().replace("amd64", "x86_64").replace("aarch64", "arm64")
     if (platform.system(), machine) != TARGETS[target]:
         raise ValueError(f"{target} cannot be built on {platform.system()} {machine}")
+    if re.fullmatch(r"[0-9a-f]{64}", WHEEL_SHA256) is None:
+        raise ValueError("Set the verified release wheel SHA-256 before building")
     output.mkdir(parents=True, exist_ok=True)
     name = f"DroidForge-Server-{VERSION}-{target}"
     windows = target.startswith("windows")

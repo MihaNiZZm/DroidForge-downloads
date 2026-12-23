@@ -91,12 +91,31 @@ def smoke(executable, version):
         happ = json.loads(subprocess.check_output([executable, "apps", "plan", "happ"],
                                                  env=env, encoding="utf-8", timeout=30))
         assert happ["definition"]["package"] == "su.happ.proxyutility"
+        firmware_help = subprocess.check_output([executable, "firmware-builder", "--help"],
+                                                env=env, encoding="utf-8", timeout=30)
+        actions = re.search(r"\{([^{}]+)\}", firmware_help)
+        required_actions = {"prepare", "patch-source", "preflight", "build", "check-target-files"}
+        assert actions and required_actions <= set(actions[1].split(",")), firmware_help
+        target_help = subprocess.check_output([executable, "firmware-builder", "check-target-files", "--help"],
+                                               env=env, encoding="utf-8", timeout=30)
+        assert "--archive" in target_help and "--build-number" in target_help, target_help
         reference = root / "firmware-reference.json"
         reference.write_text(subprocess.check_output([executable, "firmware-builder", "reference"],
                                                      env=env, encoding="utf-8", timeout=30), encoding="utf-8")
+        legacy = json.loads(reference.read_text(encoding="utf-8"))
+        assert legacy["schema_version"] == 1 and legacy["features"]["performance_profiles"] is False, legacy
         planned = json.loads(subprocess.check_output([executable, "firmware-builder", "plan", reference],
                                                      env=env, encoding="utf-8", timeout=30))
         assert planned["input_checks"]["status"] == "not_checked" and planned["execution_authorized"] is False
+        latest_reference = root / "firmware-latest-reference.json"
+        latest_reference.write_text(subprocess.check_output([executable, "firmware-builder", "reference", "--profile", "latest"],
+                                                            env=env, encoding="utf-8", timeout=30), encoding="utf-8")
+        latest = json.loads(latest_reference.read_text(encoding="utf-8"))
+        assert latest["schema_version"] == 2, latest
+        assert latest["features"]["performance_profiles"] is True and latest["features"]["usb_input_test"] is True, latest
+        latest_plan = json.loads(subprocess.check_output([executable, "firmware-builder", "plan", latest_reference],
+                                                         env=env, encoding="utf-8", timeout=30))
+        assert latest_plan["input_checks"]["status"] == "not_checked" and latest_plan["execution_authorized"] is False
 
         output = root / "night.html"
         session = root / "night.json"
@@ -183,4 +202,4 @@ def smoke(executable, version):
                 server.kill()
                 server.wait()
             reader.join(2)
-    print(f"Verified DroidForge {version}: start screen, catalog, app presets, firmware plan, Monitor, experiments and history", flush=True)
+    print(f"Verified DroidForge {version}: start screen, catalog, app presets, legacy and latest firmware plans, Monitor, experiments and history", flush=True)
