@@ -11,7 +11,7 @@ DroidForge открывает панель в браузере на твоём �
 | Компьютер | Архив |
 | --- | --- |
 | Windows 64-бит, Intel или AMD | [Скачать ZIP](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.15.0/DroidForge-Server-1.15.0-windows-x64.zip) |
-| macOS, процессор Apple M1 и новее | [Установить 1.15 через Python](#установка-через-python) или [скачать портативный 1.14](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.14.0/DroidForge-Server-1.14.0-macos-arm64.tar.gz). Портативный 1.15 ожидает доступного GitHub runner. |
+| macOS, процессор Apple M1 и новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.15.0/DroidForge-Server-1.15.0-macos-arm64.tar.gz) |
 | macOS, процессор Intel | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.15.0/DroidForge-Server-1.15.0-macos-x64.tar.gz) |
 | Linux x86-64 с glibc 2.35 или новее | [Скачать TAR.GZ](https://github.com/MihaNiZZm/DroidForge-downloads/releases/download/server-v1.15.0/DroidForge-Server-1.15.0-linux-x64.tar.gz) |
 
